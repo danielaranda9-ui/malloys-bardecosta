@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malloy's Bar de Costa | Martinez</title>
+    <meta name="description" content="Bar de Costa en Martinez. Petfriendly. Abierto todos los días de 12hs a 02am. Sin reservas, ventite directamente.">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'malloys-gold': '#C9A962',
+                        'malloys-gold-light': '#E8D5A3',
+                        'malloys-bronze': '#B87333',
+                        'malloys-black': '#0F0F0F',
+                        'malloys-black-soft': '#1A1A1A',
+                        'malloys-black-elevated': '#161616',
+                        'malloys-cream': '#F5F3EF',
+                    },
+                    fontFamily: {
+                        'display': ['Playfair Display', 'serif'],
+                        'body': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot { width: 8px; height: 8px; background-color: #C9A962; mix-blend-mode: difference; }
+        .cursor-outline { width: 40px; height: 40px; border: 1px solid #C9A962; transition: all 0.2s; mix-blend-mode: difference; }
+        .cursor-outline.hover { width: 60px; height: 60px; background-color: rgba(201, 169, 98, 0.1); }
+        @media (max-width: 768px) { .cursor-dot, .cursor-outline { display: none; } }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0F0F0F; }
+        ::-webkit-scrollbar-thumb { background: #C9A962; border-radius: 4px; }
+        
+        .noise {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9998; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        .vignette {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9997;
+            background: radial-gradient(circle, transparent 50%, rgba(0,0,0,0.4) 100%);
+        }
+        
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+        .accordion-content.active { max-height: 2000px; }
+        
+        .img-zoom { overflow: hidden; }
+        .img-zoom img { transition: transform 0.6s ease; }
+        .img-zoom:hover img { transform: scale(1.05); }
+        
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="bg-malloys-black text-malloys-cream font-body overflow-x-hidden">
+
+<div class="noise"></div>
+<div class="vignette"></div>
+<div class="cursor-dot hidden md:block"></div>
+<div class="cursor-outline hidden md:block"></div>
+
+<!-- NAV -->
+<nav id="navbar" class="fixed w-full z-50 transition-all duration-500 bg-transparent">
+    <div class="max-w-7xl mx-auto px-6 py-6">
+        <div class="flex justify-between items-center">
+            <a href="#hero" class="relative z-50 font-display text-3xl text-malloys-gold">Malloy's</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#lugar" class="text-sm tracking-widest uppercase hover:text-malloys-gold transition-colors">El Lugar</a>
+                <a href="#gastronomia" class="text-sm tracking-widest uppercase hover:text-malloys-gold transition-colors">Gastronomía</a>
+                <a href="#menu" class="text-sm tracking-widest uppercase hover:text-malloys-gold transition-colors">Menú</a>
+                <a href="#cocteleria" class="text-sm tracking-widest uppercase hover:text-malloys-gold transition-colors">Coctelería</a>
+                <a href="#contacto" class="px-6 py-3 border border-malloys-gold text-malloys-gold text-sm tracking-widest uppercase hover:bg-malloys-gold hover:text-malloys-black transition-all">Reservas</a>
+            </div>
+            <button id="mobile-menu-btn" class="md:hidden relative z-50 p-2">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </div>
+    <div id="mobile-menu" class="fixed inset-0 bg-malloys-black/95 backdrop-blur-lg z-40 hidden flex-col items-center justify-center space-y-8">
+        <a href="#lugar" class="text-2xl font-display hover:text-malloys-gold transition-colors">El Lugar</a>
+        <a href="#gastronomia" class="text-2xl font-display hover:text-malloys-gold transition-colors">Gastronomía</a>
+        <a href="#menu" class="text-2xl font-display hover:text-malloys-gold transition-colors">Menú</a>
+        <a href="#cocteleria" class="text-2xl font-display hover:text-malloys-gold transition-colors">Coctelería</a>
+        <a href="#contacto" class="text-2xl font-display text-malloys-gold">Reservas</a>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero" class="relative h-screen w-full overflow-hidden">
+    <div class="absolute inset-0">
+        <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" alt="Malloy's Terraza" class="w-full h-full object-cover opacity-60">
+        <div class="absolute inset-0 bg-gradient-to-b from-malloys-black/60 via-transparent to-malloys-black"></div>
+    </div>
+    <div class="relative z-10 h-full flex flex-col items-center justify-center text-center px-6">
+        <div class="reveal active">
+            <h1 class="font-display text-6xl md:text-8xl text-malloys-gold mb-4">Malloy's</h1>
+        </div>
+        <h1 class="reveal active font-display text-5xl md:text-7xl lg:text-8xl mb-6 leading-tight" style="transition-delay: 0.1s">
+            Ventite<br><span class="text-malloys-gold italic">directamente</span>
+        </h1>
+        <div class="reveal active flex items-center gap-4 mb-8" style="transition-delay: 0.2s">
+            <span class="px-4 py-2 bg-malloys-gold/20 border border-malloys-gold rounded-full text-sm tracking-wider">🐾 Petfriendly</span>
+            <span class="px-4 py-2 bg-white/10 border border-white/30 rounded-full text-sm tracking-wider">Sin reservas</span>
+        </div>
+        <p class="reveal active text-lg md:text-xl text-malloys-cream/80 max-w-2xl mb-12 font-light" style="transition-delay: 0.3s">
+            Bar de Costa en Martínez. Abierto todos los días desde las 12hs hasta las 02am.
+        </p>
+        <div class="reveal active flex flex-col sm:flex-row gap-4" style="transition-delay: 0.4s">
+            <a href="#menu" class="px-8 py-4 bg-malloys-gold text-malloys-black font-medium tracking-wider hover:bg-malloys-gold-light transition-all">VER MENÚ</a>
+            <a href="https://wa.me/5491123456789" target="_blank" class="px-8 py-4 border border-malloys-gold text-malloys-gold font-medium tracking-wider hover:bg-malloys-gold hover:text-malloys-black transition-all flex items-center justify-center gap-2">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>WHATSAPP
+            </a>
+        </div>
+    </div>
+    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+        <i data-lucide="chevron-down" class="w-6 h-6 text-malloys-gold"></i>
+    </div>
+</section>
+
+<!-- EL LUGAR -->
+<section id="lugar" class="py-24 md:py-32 px-6">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <h2 class="font-display text-4xl md:text-6xl mb-4">El Lugar</h2>
+            <div class="w-24 h-px bg-malloys-gold mx-auto"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="reveal img-zoom aspect-[3/4] md:aspect-[4/5]" style="transition-delay: 0.1s">
+                <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Terraza" class="w-full h-full object-cover">
+            </div>
+            <div class="reveal img-zoom aspect-[3/4] md:aspect-[4/5] md:mt-12" style="transition-delay: 0.2s">
+                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Interior" class="w-full h-full object-cover">
+            </div>
+            <div class="reveal img-zoom aspect-[3/4] md:aspect-[4/5]" style="transition-delay: 0.3s">
+                <img src="https://images.unsplash.com/photo-1572116469696-31de0f17cc34?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Barra" class="w-full h-full object-cover">
+            </div>
+        </div>
+        <div class="mt-16 text-center max-w-3xl mx-auto reveal">
+            <p class="text-lg text-malloys-cream/70 leading-relaxed">
+                Un espacio único sobre la costa del Río de la Plata. Deck de madera, pérgolas naturales, 
+                y una atmósfera que invita a quedarse desde el mediodía hasta la madrugada. 
+                <span class="text-malloys-gold">Petfriendly</span> de verdad: tu compañero de cuatro patas es bienvenido.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- GASTRONOMÍA -->
+<section id="gastronomia" class="py-24 bg-malloys-black-soft">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16 reveal">
+            <h2 class="font-display text-4xl md:text-6xl mb-4">Gastronomía</h2>
+            <div class="w-24 h-px bg-malloys-gold mx-auto mb-6"></div>
+            <p class="text-malloys-cream/60 max-w-2xl mx-auto">Brasas argentinas, pastas italianas, sushi fresco y postres irresistibles.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="reveal group cursor-pointer" style="transition-delay: 0.1s">
+                <div class="img-zoom aspect-[4/5] mb-4 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1544025162-d76694265947?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Brasas" class="w-full h-full object-cover">
+                </div>
+                <h3 class="font-display text-2xl mb-2 group-hover:text-malloys-gold transition-colors">Brasas & Cocina</h3>
+                <p class="text-sm text-malloys-cream/60">Parrilla argentina, carnes premium, y sabores de la costa.</p>
+            </div>
+            <div class="reveal group cursor-pointer" style="transition-delay: 0.2s">
+                <div class="img-zoom aspect-[4/5] mb-4 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1563379926898-05f4575a45d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Pastas" class="w-full h-full object-cover">
+                </div>
+                <h3 class="font-display text-2xl mb-2 group-hover:text-malloys-gold transition-colors">Pastas Italianas</h3>
+                <p class="text-sm text-malloys-cream/60">Ñoquis, ravioles y sorrentinos caseros.</p>
+            </div>
+            <div class="reveal group cursor-pointer" style="transition-delay: 0.3s">
+                <div class="img-zoom aspect-[4/5] mb-4 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Sushi" class="w-full h-full object-cover">
+                </div>
+                <h3 class="font-display text-2xl mb-2 group-hover:text-malloys-gold transition-colors">Sushi & Rolls</h3>
+                <p class="text-sm text-malloys-cream/60">Tradicionales y especiales, tiraditos y ceviches.</p>
+            </div>
+            <div class="reveal group cursor-pointer" style="transition-delay: 0.4s">
+                <div class="img-zoom aspect-[4/5] mb-4 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Postres" class="w-full h-full object-cover">
+                </div>
+                <h3 class="font-display text-2xl mb-2 group-hover:text-malloys-gold transition-colors">Postres</h3>
+                <p class="text-sm text-malloys-cream/60">Dulces tentaciones para cerrar la experiencia.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MENÚ COMPLETO -->
+<section id="menu" class="py-24 md:py-32 px-6">
+    <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-16 reveal">
+            <h2 class="font-display text-4xl md:text-6xl mb-4">Menú Completo</h2>
+            <div class="w-24 h-px bg-malloys-gold mx-auto"></div>
+        </div>
+
+        <div class="space-y-4">
+            <!-- Brasas -->
+            <div class="reveal border border-malloys-gold/20 overflow-hidden" style="transition-delay: 0.1s">
+                <button class="accordion-btn w-full px-8 py-6 flex justify-between items-center bg-malloys-black-soft hover:bg-malloys-black-elevated transition-colors">
+                    <span class="font-display text-2xl">Brasas Y Cocina</span>
+                    <i data-lucide="plus" class="w-6 h-6 accordion-icon transition-transform duration-300"></i>
+                </button>
+                <div class="accordion-content bg-malloys-black-soft/50">
+                    <div class="px-8 pb-6 space-y-4">
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div>
+                                <h4 class="font-medium text-lg">Morcilla Grillé</h4>
+                                <p class="text-sm text-malloys-cream/60">Con criolla y limón asado.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$11.600</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div>
+                                <h4 class="font-medium text-lg">Chinchulines Crocantes</h4>
+                                <p class="text-sm text-malloys-cream/60">400 gr mariposa.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$7.800</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div>
+                                <h4 class="font-medium text-lg">Ojo De Bife Criollo</h4>
+                                <p class="text-sm text-malloys-cream/60">Con papas al horno, tomate y morrón asado, cebolla caramelizada.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$41.000</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3">
+                            <div>
+                                <h4 class="font-medium text-lg">Asado Del Medio</h4>
+                                <p class="text-sm text-malloys-cream/60">400 gr.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$39.100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pastas -->
+            <div class="reveal border border-malloys-gold/20 overflow-hidden" style="transition-delay: 0.15s">
+                <button class="accordion-btn w-full px-8 py-6 flex justify-between items-center bg-malloys-black-soft hover:bg-malloys-black-elevated transition-colors">
+                    <span class="font-display text-2xl">Pastas Italianas</span>
+                    <i data-lucide="plus" class="w-6 h-6 accordion-icon transition-transform duration-300"></i>
+                </button>
+                <div class="accordion-content bg-malloys-black-soft/50">
+                    <div class="px-8 pb-6 space-y-4">
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div>
+                                <h4 class="font-medium text-lg">Ñoquis De Rúcula Rellenos</h4>
+                                <p class="text-sm text-malloys-cream/60">De mozzarella, crema de queso y lajas de panceta triturada.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$27.500</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div>
+                                <h4 class="font-medium text-lg">Ravioles De Salmón</h4>
+                                <p class="text-sm text-malloys-cream/60">Con crema de langostinos.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$30.000</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3">
+                            <div>
+                                <h4 class="font-medium text-lg">Sorrentinos De Jamón Y Queso</h4>
+                                <p class="text-sm text-malloys-cream/60">Con salsa pomodoro y albahaca.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$26.000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sushi -->
+            <div class="reveal border border-malloys-gold/20 overflow-hidden" style="transition-delay: 0.2s">
+                <button class="accordion-btn w-full px-8 py-6 flex justify-between items-center bg-malloys-black-soft hover:bg-malloys-black-elevated transition-colors">
+                    <span class="font-display text-2xl">Sushi, Rolls & Ceviches</span>
+                    <i data-lucide="plus" class="w-6 h-6 accordion-icon transition-transform duration-300"></i>
+                </button>
+                <div class="accordion-content bg-malloys-black-soft/50">
+                    <div class="px-8 pb-6 space-y-4">
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div>
+                                <h4 class="font-medium text-lg">Veggie Roll</h4>
+                                <p class="text-sm text-malloys-cream/60">Zanahoria, philadelphia, palta y arroz por fuera.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">Consultar</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div>
+                                <h4 class="font-medium text-lg">Furai</h4>
+                                <p class="text-sm text-malloys-cream/60">Salmón rosado, palta y philadelphia rebozado con panko y salsa teriyaki.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">Consultar</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div>
+                                <h4 class="font-medium text-lg">Tiradito Tropi Salmón</h4>
+                                <p class="text-sm text-malloys-cream/60">12 cortes de salmón rosado, jugo de lima, salsa maracuyá y crocante de batata.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$23.700</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3">
+                            <div>
+                                <h4 class="font-medium text-lg">Ceviche</h4>
+                                <p class="text-sm text-malloys-cream/60">Salmón rosado, cebolla pluma, morrón, choclo.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$25.100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Postres -->
+            <div class="reveal border border-malloys-gold/20 overflow-hidden" style="transition-delay: 0.25s">
+                <button class="accordion-btn w-full px-8 py-6 flex justify-between items-center bg-malloys-black-soft hover:bg-malloys-black-elevated transition-colors">
+                    <span class="font-display text-2xl">Postres</span>
+                    <i data-lucide="plus" class="w-6 h-6 accordion-icon transition-transform duration-300"></i>
+                </button>
+                <div class="accordion-content bg-malloys-black-soft/50">
+                    <div class="px-8 pb-6 space-y-4">
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div>
+                                <h4 class="font-medium text-lg">Apple Crumble</h4>
+                                <p class="text-sm text-malloys-cream/60">Con helado de crema americana.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$8.000</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div>
+                                <h4 class="font-medium text-lg">Merengata</h4>
+                                <p class="text-sm text-malloys-cream/60">Dulce de leche, merengues, frutos rojos y brownie.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$6.000</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div>
+                                <h4 class="font-medium text-lg">Panacotta</h4>
+                                <p class="text-sm text-malloys-cream/60">De banana y dulce de leche.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$9.000</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3">
+                            <div>
+                                <h4 class="font-medium text-lg">Mousse De Lima</h4>
+                                <p class="text-sm text-malloys-cream/60">Con frosting de arándanos.</p>
+                            </div>
+                            <span class="text-malloys-gold font-display">$9.000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cafetería -->
+            <div class="reveal border border-malloys-gold/20 overflow-hidden" style="transition-delay: 0.3s">
+                <button class="accordion-btn w-full px-8 py-6 flex justify-between items-center bg-malloys-black-soft hover:bg-malloys-black-elevated transition-colors">
+                    <span class="font-display text-2xl">Cafetería</span>
+                    <i data-lucide="plus" class="w-6 h-6 accordion-icon transition-transform duration-300"></i>
+                </button>
+                <div class="accordion-content bg-malloys-black-soft/50">
+                    <div class="px-8 pb-6 space-y-4">
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div><h4 class="font-medium text-lg">Espresso</h4></div>
+                            <span class="text-malloys-gold font-display">$4.000</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div><h4 class="font-medium text-lg">Cortado / Lagrima / Americano</h4></div>
+                            <span class="text-malloys-gold font-display">$4.000</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3 border-b border-malloys-gold/10">
+                            <div><h4 class="font-medium text-lg">Capuccino / Latte / Flat White</h4></div>
+                            <span class="text-malloys-gold font-display">$5.000</span>
+                        </div>
+                        <div class="flex justify-between items-start py-3">
+                            <div><h4 class="font-medium text-lg">Submarino</h4></div>
+                            <span class="text-malloys-gold font-display">$5.400</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- COCTELERÍA -->
+<section id="cocteleria" class="py-24 bg-malloys-black-soft">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16 reveal">
+            <h2 class="font-display text-4xl md:text-6xl mb-4">Coctelería</h2>
+            <div class="w-24 h-px bg-malloys-gold mx-auto mb-6"></div>
+            <p class="text-malloys-cream/60">Cocktails de autor y clásicos preparados por nuestros bartenders.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="reveal group" style="transition-delay: 0.1s">
+                <div class="aspect-[3/4] mb-6 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Malloy's Summer" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                </div>
+                <h3 class="font-display text-2xl mb-2 text-malloys-gold">Malloy's Summer</h3>
+                <p class="text-sm text-malloys-cream/60 mb-3">Mix de rones havana club, cordial de ananá, jugo de frutos rojos, syrup menta-romero y jugo de pomelo.</p>
+                <span class="font-display text-xl">$8.500</span>
+            </div>
+            <div class="reveal group" style="transition-delay: 0.2s">
+                <div class="aspect-[3/4] mb-6 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1536935338788-843bb6318d91?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Spicy Fruit" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                </div>
+                <h3 class="font-display text-2xl mb-2 text-malloys-gold">Spicy Fruit</h3>
+                <p class="text-sm text-malloys-cream/60 mb-3">Fireball, ananá, jugo de limón, golden age apricot brandy y soda.</p>
+                <span class="font-display text-xl">$8.700</span>
+            </div>
+            <div class="reveal group" style="transition-delay: 0.3s">
+                <div class="aspect-[3/4] mb-6 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1551538827-9c037cb4f32a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Fake Watermelon" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                </div>
+                <h3 class="font-display text-2xl mb-2 text-malloys-gold">Fake Watermelon</h3>
+                <p class="text-sm text-malloys-cream/60 mb-3">Gin beefeater, cordial pepino frutilla, jugo de pomelo y tónica.</p>
+                <span class="font-display text-xl">$9.000</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- EXPERIENCIA -->
+<section class="py-24 md:py-32 px-6">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="reveal text-center p-8 border border-malloys-gold/20 hover:border-malloys-gold/50 transition-colors" style="transition-delay: 0.1s">
+                <div class="w-16 h-16 mx-auto mb-6 flex items-center justify-center border border-malloys-gold rounded-full">
+                    <span class="text-3xl">🐾</span>
+                </div>
+                <h3 class="font-display text-2xl mb-4">Petfriendly</h3>
+                <p class="text-malloys-cream/60">Tu mejor amigo es bienvenido. Tenemos espacio al aire libre y agua fresca para ellos.</p>
+            </div>
+            <div class="reveal text-center p-8 border border-malloys-gold/20 hover:border-malloys-gold/50 transition-colors" style="transition-delay: 0.2s">
+                <div class="w-16 h-16 mx-auto mb-6 flex items-center justify-center border border-malloys-gold rounded-full">
+                    <i data-lucide="clock" class="w-8 h-8 text-malloys-gold"></i>
+                </div>
+                <h3 class="font-display text-2xl mb-4">Todo el día</h3>
+                <p class="text-malloys-cream/60">Abierto todos los días desde las 12hs hasta las 02am. Desde el almuerzo hasta la madrugada.</p>
+            </div>
+            <div class="reveal text-center p-8 border border-malloys-gold/20 hover:border-malloys-gold/50 transition-colors" style="transition-delay: 0.3s">
+                <div class="w-16 h-16 mx-auto mb-6 flex items-center justify-center border border-malloys-gold rounded-full">
+                    <i data-lucide="waves" class="w-8 h-8 text-malloys-gold"></i>
+                </div>
+                <h3 class="font-display text-2xl mb-4">Bar de Costa</h3>
+                <p class="text-malloys-cream/60">Sobre la costa del Río de la Plata. Vistas únicas y atardeceres inolvidables.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto" class="py-24 bg-malloys-black-soft">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div class="reveal">
+                <h2 class="font-display text-4xl md:text-6xl mb-8">Reservas &<br><span class="text-malloys-gold italic">Contacto</span></h2>
+                
+                <div class="space-y-6 mb-8">
+                    <div class="flex items-start gap-4">
+                        <i data-lucide="map-pin" class="w-6 h-6 text-malloys-gold mt-1"></i>
+                        <div>
+                            <h4 class="font-medium mb-1">Ubicación</h4>
+                            <p class="text-malloys-cream/60">Sebastian Elcano 1723, Martínez<br>Buenos Aires, Argentina</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <i data-lucide="clock" class="w-6 h-6 text-malloys-gold mt-1"></i>
+                        <div>
+                            <h4 class="font-medium mb-1">Horario</h4>
+                            <p class="text-malloys-cream/60">Todos los días: 12:00 - 02:00 hs<br><span class="text-malloys-gold">Sin reservas</span></p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <i data-lucide="instagram" class="w-6 h-6 text-malloys-gold mt-1"></i>
+                        <div>
+                            <h4 class="font-medium mb-1">Instagram</h4>
+                            <a href="https://instagram.com/malloysbarddecosta" target="_blank" class="text-malloys-cream/60 hover:text-malloys-gold transition-colors">@malloysbarddecosta</a>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="https://wa.me/5491123456789" target="_blank" class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-malloys-gold text-malloys-black font-medium tracking-wider hover:bg-malloys-gold-light transition-all">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    ESCRIBINOS POR WHATSAPP
+                </a>
+            </div>
+
+            <div class="reveal aspect-[4/3] bg-malloys-black-elevated overflow-hidden" style="transition-delay: 0.2s">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3286.307470295!2d-58.5234!3d-34.4836!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bcb0b0b0b0b0b0%3A0x0!2zMzTCsDI5JzAxLjAiUyA1OMKwMzEnMjQuMiJX!5e0!3m2!1ses!2sar!4v1234567890"
+                    width="100%" 
+                    height="100%" 
+                    style="border:0; filter: grayscale(100%) invert(92%) contrast(83%);" 
+                    allowfullscreen="" 
+                    loading="lazy">
+                </iframe>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="py-12 px-6 border-t border-malloys-gold/10">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+        <span class="font-display text-2xl text-malloys-gold opacity-50">Malloy's</span>
+        <div class="flex items-center gap-6">
+            <a href="https://instagram.com/malloysbarddecosta" target="_blank" class="text-malloys-cream/50 hover:text-malloys-gold transition-colors">
+                <i data-lucide="instagram" class="w-5 h-5"></i>
+            </a>
+            <a href="https://wa.me/5491123456789" target="_blank" class="text-malloys-cream/50 hover:text-malloys-gold transition-colors">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+            </a>
+        </div>
+        <p class="text-sm text-malloys-cream/30">© 2025 Malloy's Bar de Costa. Todos los derechos reservados.</p>
+    </div>
+</footer>
+
+<!-- WHATSAPP FLOAT -->
+<a href="https://wa.me/5491123456789" target="_blank" class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-green-500 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform duration-300 animate-pulse">
+    <i data-lucide="message-circle" class="w-7 h-7 text-white"></i>
+</a>
+
+<script>
+    lucide.createIcons();
+    
+    const cursorDot = document.querySelector('.cursor-dot');
+    const cursorOutline = document.querySelector('.cursor-outline');
+    
+    window.addEventListener('mousemove', (e) => {
+        const posX = e.clientX;
+        const posY = e.clientY;
+        cursorDot.style.left = `${posX}px`;
+        cursorDot.style.top = `${posY}px`;
+        cursorOutline.animate({
+            left: `${posX}px`,
+            top: `${posY}px`
+        }, { duration: 500, fill: "forwards" });
+    });
+
+    document.querySelectorAll('a, button, .accordion-btn').forEach(el => {
+        el.addEventListener('mouseenter', () => cursorOutline.classList.add('hover'));
+        el.addEventListener('mouseleave', () => cursorOutline.classList.remove('hover'));
+    });
+
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            navbar.classList.add('bg-malloys-black/90', 'backdrop-blur-lg', 'shadow-lg');
+            navbar.classList.remove('bg-transparent');
+        } else {
+            navbar.classList.remove('bg-malloys-black/90', 'backdrop-blur-lg', 'shadow-lg');
+            navbar.classList.add('bg-transparent');
+        }
+    });
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+        mobileMenu.classList.toggle('flex');
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            mobileMenu.classList.remove('flex');
+        });
+    });
+
+    document.querySelectorAll('.accordion-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const content = btn.nextElementSibling;
+            const icon = btn.querySelector('.accordion-icon');
+            document.querySelectorAll('.accordion-content').forEach(c => {
+                if (c !== content) {
+                    c.classList.remove('active');
+                    c.previousElementSibling.querySelector('.accordion-icon').style.transform = 'rotate(0deg)';
+                }
+            });
+            content.classList.toggle('active');
+            icon.style.transform = content.classList.contains('active') ? 'rotate(45deg)' : 'rotate(0deg)';
+        });
+    });
+
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('active');
+        });
+    }, { threshold: 0.1 });
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+</script>
+
+</body>
+</html>
